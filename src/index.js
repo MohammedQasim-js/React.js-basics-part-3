@@ -1,14 +1,34 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import HemisphereDisplay from "./HemishpereDisplay";
 
 class App extends React.Component {
-  render() {
-    window.navigator.geolocation.getCurrentPosition(
-      (position) => console.log(position),
-      (error) => console.log(error)
-    );
+  state = { latitude: null, errorMessage: "" };
 
-    return <div>You are in the Northern Hemisphere</div>;
+  componentDidMount() {
+    window.navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.setState({ latitude: position.coords.latitude });
+      },
+      (error) => {
+        this.setState({ errorMessage: error.message });
+      }
+    );
+  }
+
+  render() {
+    if (this.state.errorMessage && !this.state.latitude) {
+      return <div>{this.state.errorMessage}</div>;
+    }
+    if (!this.state.errorMessage && this.state.latitude) {
+      return (
+        <div>
+          <HemisphereDisplay latitude={this.state.latitude} />
+        </div>
+      );
+    } else {
+      return <div>Loading...</div>;
+    }
   }
 }
 
